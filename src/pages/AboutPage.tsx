@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 
 export default function AboutPage() {
   return (
@@ -52,6 +54,13 @@ export default function AboutPage() {
 
       <p className="mt-6 font-display text-lg font-semibold text-neutral-800">
         The bread is waiting.
+      </p>
+
+      <p className="mt-10 border-t border-neutral-200 pt-6 text-neutral-600">
+        Have an idea to make Between the Bread better?{' '}
+        <Link to="/suggest?from=%2Fabout" className="font-medium text-primary hover:underline">
+          Suggest a feature
+        </Link>
       </p>
     </div>
   )

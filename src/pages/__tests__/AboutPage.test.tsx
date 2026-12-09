@@ -25,6 +25,12 @@ const renderPage = () =>
   )
 
 describe('AboutPage', () => {
+  it('invites readers to suggest a feature', () => {
+    renderPage()
+    expect(screen.getByText(/Have an idea to make Between the Bread better\?/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Suggest a feature' })).toHaveAttribute('href', '/suggest?from=%2Fabout')
+  })
+
   it('renders the About Between the Bread heading', () => {
     renderPage()
     expect(screen.getByRole('heading', { name: 'About Between the Bread' })).toBeInTheDocument()

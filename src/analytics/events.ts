@@ -352,3 +352,7 @@ export const identifyUser = (props: {
 export const resetIdentity = (): void => {
   withPostHog((posthog) => { posthog.reset() })
 }
+
+export const captureFeatureSuggested = (props: { category: string; signedIn: boolean }): void => {
+  withPostHog((posthog) => { posthog.capture('feature_suggested', { category: props.category, signed_in: props.signedIn }) })
+}

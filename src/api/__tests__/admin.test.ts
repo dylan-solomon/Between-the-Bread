@@ -3,6 +3,9 @@ import {
   createBlogCategory,
   createPost,
   deletePost,
+  deleteSuggestion,
+  fetchSuggestions,
+  updateSuggestionStatus,
   fetchAdminPosts,
   updatePost,
   deleteBlogCategory,
@@ -231,5 +234,56 @@ describe('moving an ingredient to another category', () => {
     } as unknown as Response)
 
     await expect(moveIngredientCategory('token-1', 'ing-1', 'cat-2')).rejects.toMatchObject({ code: 'SLUG_TAKEN' })
+  })
+})
+
+describe('suggestions inbox requests', () => {
+  const respondWith = (data: unknown) => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ data }),
+    } as unknown as Response)
+  }
+
+  const lastRequest = () => {
+    const [url, init] = vi.mocked(fetch).mock.calls[0]
+    return { url, method: init?.method ?? 'GET', body: init?.body, headers: init?.headers }
+  }
+
+  it('lists every suggestion', async () => {
+    respondWith([{ id: 's1' }])
+
+    await expect(fetchSuggestions('token-1', null)).resolves.toEqual([{ id: 's1' }])
+    expect(lastRequest().url).toBe('https://betweenbread.co/api/admin/suggestions')
+    expect(lastRequest().headers).toMatchObject({ Authorization: 'Bearer token-1' })
+  })
+
+  it('lists suggestions with one status', async () => {
+    respondWith([])
+
+    await fetchSuggestions('token-1', 'planned')
+
+    expect(lastRequest().url).toBe('https://betweenbread.co/api/admin/suggestions?status=planned')
+  })
+
+  it('changes a suggestion status', async () => {
+    respondWith({ id: 's1', status: 'done' })
+
+    await updateSuggestionStatus('token-1', 's1', 'done')
+
+    expect(lastRequest()).toMatchObject({
+      url: 'https://betweenbread.co/api/admin/suggestions/s1',
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'done' }),
+    })
+  })
+
+  it('deletes a suggestion', async () => {
+    respondWith({ id: 's1', deleted: true })
+
+    await deleteSuggestion('token-1', 's1')
+
+    expect(lastRequest()).toMatchObject({ url: 'https://betweenbread.co/api/admin/suggestions/s1', method: 'DELETE' })
   })
 })

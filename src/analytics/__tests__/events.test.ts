@@ -46,6 +46,7 @@ import {
   captureSearchPerformed,
   captureSandwichRated,
   captureCommentPosted,
+  captureFeatureSuggested,
   capturePhotoUploaded,
   captureSearchResultClicked,
   captureSearchHeaderOpened,
@@ -653,5 +654,10 @@ describe('resetIdentity', () => {
   it('calls posthog.reset', () => {
     resetIdentity()
     expect(mockReset).toHaveBeenCalled()
+  })
+
+  it('captureFeatureSuggested fires feature_suggested with the kind of idea only', () => {
+    captureFeatureSuggested({ category: 'bug', signedIn: false })
+    expect(mockCapture).toHaveBeenCalledWith('feature_suggested', { category: 'bug', signed_in: false })
   })
 })

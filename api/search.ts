@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { createClient } from '@supabase/supabase-js'
 import { supabase } from './_lib/supabase.js'
 import { ok, err } from './_lib/response.js'
+import { clientIp } from './_lib/clientIp.js'
 import { setPublicCache } from './_lib/publicCache.js'
 import { isAvoidTag, isDietaryTag } from './_lib/dietaryTags.js'
 
@@ -24,12 +25,6 @@ const firstString = (value: unknown): string | undefined =>
 const parseInteger = (value: string | undefined, fallback: number): number | null => {
   if (value === undefined) return fallback
   return /^\d+$/.test(value) ? Number(value) : null
-}
-
-const clientIp = (req: VercelRequest): string => {
-  const forwarded = req.headers['x-forwarded-for']
-  const first = typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : undefined
-  return first === undefined || first === '' ? 'unknown' : first
 }
 
 const withinRateLimit = async (req: VercelRequest): Promise<boolean> => {

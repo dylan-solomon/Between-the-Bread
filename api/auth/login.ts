@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { createClient } from '@supabase/supabase-js'
 import { ok, err } from '../_lib/response.js'
+import { clientIp } from '../_lib/clientIp.js'
 import { isUsernameFormat } from '../_lib/username.js'
 
 const MAX_ATTEMPTS = 10
@@ -8,12 +9,6 @@ const WINDOW_MINUTES = 15
 
 const invalid = (res: VercelResponse): void => {
   res.status(401).json(err('INVALID_CREDENTIALS', 'Incorrect username or password.', 401))
-}
-
-const clientIp = (req: VercelRequest): string => {
-  const forwarded = req.headers['x-forwarded-for']
-  const first = typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : undefined
-  return first === undefined || first === '' ? 'unknown' : first
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {

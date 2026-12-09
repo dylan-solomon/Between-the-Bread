@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/admin/blog/categories', label: 'Blog categories', end: false },
   { to: '/admin/compat-matrix', label: 'Compatibility', end: false },
   { to: '/admin/moderation', label: 'Moderation', end: false },
+  { to: '/admin/suggestions', label: 'Suggestions', end: false },
   { to: '/admin/config', label: 'Config', end: false },
 ]
 
