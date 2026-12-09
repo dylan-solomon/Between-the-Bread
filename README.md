@@ -44,6 +44,7 @@ The wave files show what was imported; they go out of date as soon as entries ar
 | Command | What it does |
 |---|---|
 | `pnpm images:fix` | **Needs keys.** Shrinks large photos already uploaded for the encyclopedia and blog. A dry run by default; add `--apply` to make the changes, then optionally `--delete-originals`. |
+| `pnpm images:ingredients` | Finishes the ingredient pictures for the sandwich stack. Put ChatGPT downloads in `ingredient-art/` named after the ingredient (`turkey.png`; bread with a lid needs `sourdough-top.png` and `sourdough-bottom.png`). Each picture must have a transparent background. It trims the empty space, saves 600px and 300px WebP copies in `public/ingredients/`, updates `src/data/ingredientImages.json` and lists the pictures still to make. Safe to run again. `ingredient-art/` is not committed, so keep a backup of the originals. Prompts are in `md_files/Ingredient_Image_Prompts.md`. |
 | `pnpm posthog:setup` | Creates the PostHog dashboards, insights and cohorts. Needs `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` in `.env.local`. Safe to run again; anything already there is skipped. |
 
 ## Checking Supabase usage

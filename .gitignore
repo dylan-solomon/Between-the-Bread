@@ -9,3 +9,6 @@ CLAUDE.MD
 .claude
 test-results
 playwright-report
+
+# Raw ingredient pictures from ChatGPT (large; keep a backup copy elsewhere)
+ingredient-art/
