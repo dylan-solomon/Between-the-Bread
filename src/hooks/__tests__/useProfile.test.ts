@@ -66,6 +66,60 @@ describe('useProfile', () => {
     })
   })
 
+  it('keeps the loaded profile without reloading when the login is renewed for the same user', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-123' },
+      session: { access_token: 'token-abc' },
+      loading: false,
+    })
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ data: { profile: profileData } }),
+    })
+
+    const { result, rerender } = renderHook(() => useProfile())
+    await waitFor(() => {
+      expect(result.current.profile).toEqual(profileData)
+    })
+
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-123' },
+      session: { access_token: 'token-renewed' },
+      loading: false,
+    })
+    rerender()
+
+    expect(result.current.loading).toBe(false)
+    expect(result.current.profile).toEqual(profileData)
+  })
+
+  it('reports loading again when a different user signs in', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-123' },
+      session: { access_token: 'token-abc' },
+      loading: false,
+    })
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ data: { profile: profileData } }),
+    })
+
+    const { result, rerender } = renderHook(() => useProfile())
+    await waitFor(() => {
+      expect(result.current.profile).toEqual(profileData)
+    })
+
+    mockFetch.mockReturnValue(new Promise(() => undefined))
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-456' },
+      session: { access_token: 'token-other' },
+      loading: false,
+    })
+    rerender()
+
+    expect(result.current.loading).toBe(true)
+  })
+
   it('returns null profile when fetch fails', async () => {
     mockUseAuth.mockReturnValue({
       user: { id: 'user-123' },

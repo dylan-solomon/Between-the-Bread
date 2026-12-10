@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { useEffect } from 'react'
 import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
@@ -159,6 +160,60 @@ describe('AuthProvider', () => {
 
     expect(screen.getByTestId('user')).toHaveTextContent('test@example.com')
     expect(screen.getByTestId('session')).toHaveTextContent('active')
+  })
+
+  it('keeps the same session when the tab regains focus and the login has not changed', async () => {
+    const session = makeSession()
+    mockGetSession.mockResolvedValue({ data: { session }, error: null })
+    const onSessionChange = vi.fn()
+    const SessionWatcher = () => {
+      const { session: current } = useAuth()
+      useEffect(() => { onSessionChange(current) }, [current])
+      return null
+    }
+
+    render(<AuthProvider><AuthConsumer /><SessionWatcher /></AuthProvider>)
+    await waitFor(() => {
+      expect(screen.getByTestId('user')).toHaveTextContent('test@example.com')
+    })
+    const changesBeforeFocus = onSessionChange.mock.calls.length
+
+    act(() => { authCallback('SIGNED_IN', makeSession()) })
+
+    expect(onSessionChange).toHaveBeenCalledTimes(changesBeforeFocus)
+  })
+
+  it('passes on a renewed session when the login token changes', async () => {
+    const session = makeSession()
+    mockGetSession.mockResolvedValue({ data: { session }, error: null })
+    const TokenConsumer = () => {
+      const { session: current } = useAuth()
+      return <span data-testid="token">{current?.access_token ?? 'none'}</span>
+    }
+
+    render(<AuthProvider><TokenConsumer /></AuthProvider>)
+    await waitFor(() => {
+      expect(screen.getByTestId('token')).toHaveTextContent('token-abc')
+    })
+
+    act(() => { authCallback('TOKEN_REFRESHED', makeSession({ access_token: 'token-new' })) })
+
+    expect(screen.getByTestId('token')).toHaveTextContent('token-new')
+  })
+
+  it('passes on updated account details even when the login token is unchanged', async () => {
+    const session = makeSession({ user: makeUser({ updated_at: '2026-01-01T00:00:00Z' }) })
+    mockGetSession.mockResolvedValue({ data: { session }, error: null })
+
+    render(<AuthProvider><AuthConsumer /></AuthProvider>)
+    await waitFor(() => {
+      expect(screen.getByTestId('user')).toHaveTextContent('test@example.com')
+    })
+
+    const updated = makeSession({ user: makeUser({ email: 'new@example.com', updated_at: '2026-02-01T00:00:00Z' }) })
+    act(() => { authCallback('USER_UPDATED', updated) })
+
+    expect(screen.getByTestId('user')).toHaveTextContent('new@example.com')
   })
 
   it('clears state on sign out event', async () => {
