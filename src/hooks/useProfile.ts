@@ -20,28 +20,33 @@ type UseProfileResult = {
 export const useProfile = (): UseProfileResult => {
   const { user, session, loading: authLoading } = useAuth()
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [fetching, setFetching] = useState(false)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const userId = user?.id ?? null
+  const accessToken = session?.access_token ?? null
 
   useEffect(() => {
-    if (authLoading || user === null || session === null) return
+    if (authLoading || userId === null || accessToken === null) return
 
-    setFetching(true)
+    const state = { cancelled: false }
 
     const fetchProfile = async () => {
       const res = await fetch('/api/profile', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
       })
+      const loaded = res.ok
+        ? (await res.json() as { data: { profile: UserProfile } }).data.profile
+        : null
+      if (state.cancelled) return
 
-      if (res.ok) {
-        const json = await res.json() as { data: { profile: UserProfile } }
-        setProfile(json.data.profile)
-      }
-
-      setFetching(false)
+      if (loaded !== null) setProfile(loaded)
+      setLoadedFor(userId)
     }
 
     void fetchProfile()
-  }, [authLoading, user, session])
+    return () => { state.cancelled = true }
+  }, [authLoading, userId, accessToken])
+
+  const fetching = userId !== null && loadedFor !== userId
 
   return {
     profile,

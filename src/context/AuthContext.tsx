@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { User, Session, Provider } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
@@ -17,6 +17,10 @@ type AuthContextValue = {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+
+const isSameLogin = (current: Session | null, next: Session | null): boolean =>
+  current?.access_token === next?.access_token &&
+  current?.user.updated_at === next?.user.updated_at
 
 const USERNAME_SIGN_IN_FAILED = 'Incorrect username or password.'
 
@@ -48,22 +52,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const latestSession = useRef<Session | null>(null)
+
+  const applySession = (next: Session | null) => {
+    if (latestSession.current !== null && isSameLogin(latestSession.current, next)) return
+    latestSession.current = next
+    setSession(next)
+    setUser(next?.user ?? null)
+  }
 
   const clearPasswordRecovery = () => { setPasswordRecovery(false) }
 
   useEffect(() => {
     const initSession = async () => {
       const { data } = await supabase.auth.getSession()
-      setSession(data.session)
-      setUser(data.session?.user ?? null)
+      applySession(data.session)
       setLoading(false)
     }
 
     void initSession()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
-      setSession(newSession)
-      setUser(newSession?.user ?? null)
+      applySession(newSession)
       if (event === 'PASSWORD_RECOVERY') {
         setPasswordRecovery(true)
       }
