@@ -36,7 +36,7 @@ describe('PrivacyPage', () => {
 
   it('says when the policy last changed', () => {
     renderPage()
-    expect(screen.getByText('Last updated: October 3, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated: December 9, 2026')).toBeInTheDocument()
   })
 
   it.each([
@@ -59,6 +59,18 @@ describe('PrivacyPage', () => {
     renderPage()
     expect(screen.getByText(/Your username is public/)).toBeInTheDocument()
     expect(screen.getByText(/can appear on our public community leaderboard/)).toBeInTheDocument()
+  })
+
+  it('explains what a suggestion collects and that the email is only for replies', () => {
+    renderPage()
+    expect(screen.getByText(/When you send a suggestion/)).toBeInTheDocument()
+    expect(screen.getByText(/only to reply to your suggestion/)).toBeInTheDocument()
+    expect(screen.getByText(/Suggestions are never shown publicly/)).toBeInTheDocument()
+  })
+
+  it('says how long suggestions are kept', () => {
+    renderPage()
+    expect(screen.getByText(/Suggestions are kept until we no longer need them/)).toBeInTheDocument()
   })
 
   it('says we do not sell personal information', () => {

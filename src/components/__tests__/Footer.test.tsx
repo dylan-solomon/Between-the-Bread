@@ -4,9 +4,9 @@ import { MemoryRouter } from 'react-router-dom'
 import Footer from '@/components/Footer'
 import { accessibilityProblems } from '@/test/accessibility'
 
-const renderFooter = () =>
+const renderFooter = (path = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <Footer />
     </MemoryRouter>,
   )
@@ -53,6 +53,19 @@ describe('Footer', () => {
       'href',
       '/terms',
     )
+  })
+
+  it('links to Suggest a feature, saying which page the visitor was on', () => {
+    renderFooter('/sandwiches/reuben?sort=new')
+    expect(screen.getByRole('link', { name: 'Suggest a feature' })).toHaveAttribute(
+      'href',
+      '/suggest?from=%2Fsandwiches%2Freuben',
+    )
+  })
+
+  it('links to Suggest a feature plainly from the suggest page itself', () => {
+    renderFooter('/suggest?from=%2Fblog')
+    expect(screen.getByRole('link', { name: 'Suggest a feature' })).toHaveAttribute('href', '/suggest')
   })
 
   it('renders a copyright notice', () => {

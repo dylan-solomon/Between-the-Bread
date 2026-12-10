@@ -1,5 +1,6 @@
 import type { CompatGroup } from '@/types'
 import type { Region } from '@/data/regions'
+import type { SuggestionCategory } from '@/api/suggestions'
 
 export type ConfigEntry = { key: string; value: unknown }
 
@@ -122,12 +123,28 @@ export type ModerationPhoto = {
 
 export type ModerationResource = 'comments' | 'photos'
 
+export type SuggestionStatus = 'new' | 'planned' | 'done' | 'declined'
+
+export type AdminSuggestion = {
+  id: string
+  category: SuggestionCategory
+  body: string
+  email: string | null
+  user_id: string | null
+  username: string | null
+  page_path: string | null
+  status: SuggestionStatus
+  created_at: string
+  updated_at: string
+}
+
 export type DashboardMetrics = {
   total_users: number
   total_saved_sandwiches: number
   total_shared_links: number
   total_ratings: number
   pending_moderation_count: number
+  new_suggestions_count: number
 }
 
 const authHeaders = (token: string): Record<string, string> => ({
@@ -268,3 +285,12 @@ export const updatePost = (
 
 export const deletePost = (token: string, slug: string): Promise<{ slug: string; deleted: boolean }> =>
   request(token, `/api/admin/blog/${slug}?permanent=true`, { method: 'DELETE' })
+
+export const fetchSuggestions = (token: string, status: SuggestionStatus | null): Promise<AdminSuggestion[]> =>
+  request(token, status === null ? '/api/admin/suggestions' : `/api/admin/suggestions?status=${status}`)
+
+export const updateSuggestionStatus = (token: string, id: string, status: SuggestionStatus): Promise<AdminSuggestion> =>
+  request(token, `/api/admin/suggestions/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
+
+export const deleteSuggestion = (token: string, id: string): Promise<{ id: string; deleted: boolean }> =>
+  request(token, `/api/admin/suggestions/${id}`, { method: 'DELETE' })

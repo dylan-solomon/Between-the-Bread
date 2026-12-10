@@ -10,8 +10,8 @@ export type VisualComposition = { bread: VisualIngredient[] } & Partial<
 
 export type SandwichLayer = { key: string; label: string; className: string }
 
-const FLAT_BREAD_SLUGS = new Set(['naan', 'tortilla', 'pita'])
-const NO_CHEESE_SLUG = 'no-cheese'
+export const FLAT_BREAD_SLUGS = new Set(['naan', 'tortilla', 'pita'])
+export const NO_CHEESE_SLUG = 'no-cheese'
 
 const FILLING_ORDER: CategorySlug[] = ['condiments', 'chefs-special', 'toppings', 'cheese', 'protein']
 

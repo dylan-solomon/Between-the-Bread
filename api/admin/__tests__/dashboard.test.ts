@@ -55,6 +55,8 @@ const setupCounts = () => {
     if (table === 'ratings') return countResult(40)
     if (table === 'comments') return filteredCountResult(2)
     if (table === 'photos') return eqCountResult(3)
+    if (table === 'feature_suggestions')
+      return { select: () => ({ eq: (column: string, value: string) => Promise.resolve({ count: column === 'status' && value === 'new' ? 4 : 0, error: null }) }) }
     throw new Error(`unexpected table ${table}`)
   })
 }
@@ -80,6 +82,7 @@ describe('GET /api/admin/dashboard', () => {
       total_shared_links: 5,
       total_ratings: 40,
       pending_moderation_count: 5,
+      new_suggestions_count: 4,
     })
   })
 

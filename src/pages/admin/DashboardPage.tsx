@@ -10,6 +10,7 @@ const TILES: { key: keyof DashboardMetrics; label: string }[] = [
   { key: 'total_shared_links', label: 'Total Shared Links' },
   { key: 'total_ratings', label: 'Total Ratings' },
   { key: 'pending_moderation_count', label: 'Pending Moderation' },
+  { key: 'new_suggestions_count', label: 'New Suggestions' },
 ]
 
 export default function DashboardPage() {

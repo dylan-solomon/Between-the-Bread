@@ -33,6 +33,7 @@ describe('DashboardPage', () => {
       total_shared_links: 5,
       total_ratings: 40,
       pending_moderation_count: 3,
+      new_suggestions_count: 7,
     })
     render(<DashboardPage />)
 
@@ -41,6 +42,21 @@ describe('DashboardPage', () => {
     expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.getByText('40')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
+  })
+
+  it('shows how many new suggestions are waiting', async () => {
+    mockFetchDashboardMetrics.mockResolvedValue({
+      total_users: 10,
+      total_saved_sandwiches: 25,
+      total_shared_links: 5,
+      total_ratings: 40,
+      pending_moderation_count: 3,
+      new_suggestions_count: 7,
+    })
+    render(<DashboardPage />)
+
+    const label = await screen.findByText('New Suggestions')
+    expect(label.parentElement).toHaveTextContent('New Suggestions7')
   })
 
   it('shows an error toast when the fetch fails', async () => {
@@ -59,6 +75,7 @@ describe('accessibility', () => {
       total_shared_links: 5,
       total_ratings: 40,
       pending_moderation_count: 3,
+      new_suggestions_count: 7,
     })
     render(<DashboardPage />)
     await screen.findByText('10')

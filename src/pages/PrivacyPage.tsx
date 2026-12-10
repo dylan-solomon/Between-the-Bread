@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import { CONTACT_EMAIL, SITE_URL } from '@/data/site'
 
-const LAST_UPDATED = 'October 3, 2026'
+const LAST_UPDATED = 'December 9, 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -50,6 +50,7 @@ export default function PrivacyPage() {
             <><strong>Sandwiches you save.</strong> The sandwiches in your history, your favorites and the ratings you give them.</>,
             <><strong>Things you post.</strong> Ratings, comments, replies, likes and photos you add to sandwich pages and blog posts.</>,
             <><strong>Shared links.</strong> When you share a sandwich, we store the sandwich and the IP address it was shared from, so we can limit abuse.</>,
+            <><strong>Suggestions.</strong> When you send a suggestion, we store your idea, the kind of idea and the page you sent it from. If you are signed in, we link it to your account; if not, we store the email address you give us, if any. We use that email only to reply to your suggestion. Suggestions are never shown publicly. We use your IP address for up to an hour to limit how many suggestions can be sent, and do not store it with your suggestion.</>,
           ]}
         />
       </Section>
@@ -119,8 +120,9 @@ export default function PrivacyPage() {
         <p>
           We keep your account information until you delete your account. Your history keeps your 50 most recent
           sandwiches plus any favorites. Shared sandwich links expire after 90 days. Community leaderboard entries are
-          kept as part of the site, but your username is removed from them when you delete your account. Analytics data
-          is kept according to PostHog&apos;s retention settings.
+          kept as part of the site, but your username is removed from them when you delete your account. Suggestions are kept until we no
+          longer need them, and you can ask us to delete yours at any time. Analytics data is kept according to
+          PostHog&apos;s retention settings.
         </p>
       </Section>
 

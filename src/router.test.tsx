@@ -47,6 +47,11 @@ describe('Router', () => {
     expect(await screen.findByRole('heading', { name: 'Terms of Service' })).toBeInTheDocument()
   })
 
+  it('renders the Suggest a feature page at /suggest', async () => {
+    renderRoute('/suggest')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Suggest a feature' })).toBeInTheDocument()
+  })
+
   it('renders the blog index at /blog', async () => {
     renderRoute('/blog')
     expect(await screen.findByRole('heading', { level: 1, name: 'Blog' })).toBeInTheDocument()
@@ -111,6 +116,7 @@ describe('Site shell', () => {
     '/about',
     '/privacy',
     '/terms',
+    '/suggest',
     '/login',
     '/signup',
     '/forgot-password',

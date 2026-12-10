@@ -45,6 +45,7 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('link', { name: 'Blog' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Blog categories' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Moderation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Suggestions' })).toHaveAttribute('href', '/admin/suggestions')
     expect(screen.getByRole('link', { name: 'Config' })).toBeInTheDocument()
     expect(screen.getByText('Dashboard content')).toBeInTheDocument()
   })
